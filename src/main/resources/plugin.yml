@@ -1,0 +1,131 @@
+name: BotNick
+version: '3.2.9'
+main: com.kodari.botnick.BotNick
+api-version: '1.21.11'
+softdepend:
+  - PvPBot
+  - WorldEdit
+  - ProtocolLib
+description: Bot nicknames, skins, formations, legions, glow teams, builds, and ambush tools for PvPBot.
+
+commands:
+  botnick:
+    description: Manage BotNick nicknames, skins, and config.
+    usage: /botnick <list|reload|reroll [bot]|debug>
+    permission: botnick.admin
+  botbuff:
+    description: Combined bot buffs command.
+    usage: /botbuff <heal|strength|shield|passive|come> [on|off|target]
+    permission: botnick.admin
+  botshield:
+    description: Give shield buffs or gear to bots.
+    usage: /botshield <up|passive|down> [all|faction|bot]
+    permission: botnick.admin
+  botstrength:
+    description: Apply strength buffs to bots.
+    usage: /botstrength <on|off> [all|faction|bot]
+    permission: botnick.admin
+  botcome:
+    description: Call bots to your location.
+    usage: /botcome [all|faction|bot]
+    permission: botnick.admin
+  botheal:
+    description: Heal bots.
+    usage: /botheal [all|faction|bot]
+    permission: botnick.admin
+  botfly:
+    description: Control bot elytra flight up or down.
+    usage: /botfly <up|down> [all|faction|bot] [height]
+    permission: botnick.admin
+  botform:
+    description: Set bot formation shape.
+    usage: /botform <default|column|line|wedge|box|flank|diamond|phalanx|arrow|circle|echelon|boat|ghast|reset> [all|faction]
+    permission: botnick.admin
+  boatform:
+    description: Set boat formation for bots.
+    usage: /boatform [all|faction]
+    permission: botnick.admin
+  ghastform:
+    description: Set ghast formation for bots.
+    usage: /ghastform [all|faction]
+    permission: botnick.admin
+  botpoint:
+    description: Set bot formation facing direction.
+    usage: /botpoint <owner|leader|forward|north|south|east|west|<player>|<yaw>|reset> [all|faction]
+    permission: botnick.admin
+  botnatural:
+    description: Manage natural bot spawning and the 2-minute spawn loop.
+    aliases:
+      - naturalspawns
+      - natural-spawns
+    usage: /botnatural <on|off|toggle|status|loop <on|off|here>|spawn [area]|area <name> <on|off>|create <name> <player|here> [type] [faction] [kit]|remove <name>>
+    permission: botnick.admin
+  agylkit:
+    description: Manage Agyl and Soulkeepers bot settings.
+    usage: /agylkit <kit|none|status|spawn [faction]>
+    permission: botnick.admin
+  botlegion:
+    description: Create and command bot legions against a target player.
+    usage: /botlegion <create|add|target|hunt|style|stop|remove|list> ...
+    permission: botnick.admin
+  botglow:
+    description: Toggle or set glowing team colours on bots.
+    usage: /botglow <on|off|toggle|color <faction|bot> <color>|clear <faction|bot|all>|reload>
+    permission: botnick.admin
+  nbot:
+    description: Native PvP bot engine controls.
+    usage: /nbot <spawn|attack|follow|preset|war|clear|list>
+    permission: botnick.admin
+  bodyswap:
+    description: Swap bodies, gear, loot, nick, and skin with a bot and swap back.
+    usage: /bodyswap <swap <bot>|back|for <player> <bot>|forback <player>>
+    permission: botnick.admin
+  voicelink:
+    description: Manage PvPBot VoiceLink channel bridge and synced voice words.
+    usage: /voicelink <status|on|off|sync|words|addword|removeword|test <transcript>>
+    permission: botnick.admin
+  teamhide:
+    description: Coordinate a hidden approach and reveal/attack with bots.
+    usage: /teamhide <player> [faction]|attack [player]|cancel|status|horn [player] [faction]
+    permission: botnick.admin
+  nullkit:
+    description: Manage Null General, Null Commander, and custom Void-rank profiles.
+    usage: /nullkit <general|commander|custom:<id>> <kit-name|kit <kit-name>|add <item[:qty]>|list|clear|spawn [faction]|harvest [max]|reset-nicks>
+    permission: botnick.admin
+  botrank:
+    description: Create and manage custom Void rank profiles outside config.yml.
+    usage: /botrank <create|delete|list|info|set|addnick|removenick|additem|clearitems|spawn> ...
+    permission: botnick.admin
+  botspawntype:
+    description: Create and manage custom natural spawn types outside config.yml.
+    usage: /botspawntype <create|delete|list|info|set> ...
+    permission: botnick.admin
+  botspawnarea:
+    description: Create and manage repeating spawn areas outside config.yml.
+    usage: /botspawnarea <create|delete|list|info|enable|spawn> ...
+    permission: botnick.admin
+  botsurround:
+    description: Surround player with PvPBot squad; hold until target moves, then attack.
+    usage: /botsurround <player|attack|stop|status>
+    permission: botnick.admin
+  botportalrod:
+    description: Give Nether Portal Rod bound to target player.
+    usage: /botportalrod <target-player>
+    permission: botnick.admin
+  botbuild:
+    description: Order nearby bots to build a schematic.
+    usage: /botbuild <file|stop> [x y z]
+    permission: botnick.admin
+  arrowcannon:
+    description: Build an arrow cannon or fire a volley.
+    usage: /arrowcannon <build <file> [x y z]|fire [count] [cube-size]>
+    permission: botnick.admin
+  pearlcannon:
+    description: Build a pearl cannon or travel to coordinates.
+    usage: /pearlcannon <build <file> [x y z]|arm <x> <y> <z> [delaySeconds] [world]|disarm|lineup <faction> [count]>
+    permission: botnick.admin
+
+permissions:
+  botnick.admin:
+    description: Access to all BotNick commands.
+    default: op

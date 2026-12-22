@@ -1,0 +1,492 @@
+nick:
+  enabled: false
+  from-skin: false
+  min-length: 5
+  max-length: 16
+
+construction:
+  builder-radius: 64
+  paste-mode: pvpbot       # pvpbot = PvPBot AI pathfinding/build engine; direct = Blimp-style batches; bot = legacy visual placement
+  blocks-per-tick: 512     # direct mode; hard cap 2048. Legacy bot mode remains capped at 20.
+  direct-paste-effects: false # optional sparse sounds/particles; off for lower server load
+  pvpbot-scaffold-material: COBBLESTONE
+  pvpbot-max-volume: 75000  # protects PvPBot's synchronous BuildJob indexing/sort; hard cap 150000
+  pvpbot-placement-preparation-blocks-per-tick: 2000
+  insta-supply: true        # reserve exact remaining PvPBot task bill, including paired-block rules
+  preparation-blocks-per-tick: 1500
+  palette-mappings-per-tick: 256
+  max-volume: 250000
+  max-file-mb: 16
+  max-chunks: 256          # hard-capped at 512 to limit async chunk-load bursts
+  air-skip: true
+  rotation: 0             # 0, 90, 180, 270
+  mirror: none            # none, left_right, front_back
+  arrow-count: 1000
+  max-arrows: 5000
+  arrows-per-tick: 50
+  arrow-range: 64
+
+skin:
+  enabled: true
+  harvest-online-players: false
+  harvest-past-players: false
+  harvest-player-nicks: false
+  max-pool-size: 200
+  sources: []
+  namemc:
+    enabled: true
+    max-profiles: 20
+    seed-profiles: []
+
+detect:
+  metadata-keys:
+    - NPC
+  name-regexes: []
+
+exclude:
+  void-bots: true
+  metadata-keys: []
+  name-regexes: []
+
+bot-silence:
+  join-leave: true
+  advancements: true
+
+invisible-spawns:
+  enabled: true
+  window-seconds: 30
+  hide-gear: false
+  hide-nametags: true
+  hide-entity: false
+  gear-refresh-ticks: 10
+
+soulkeepers:
+  agyl:
+    # Set these to give Agyl a specific skin. If empty, BotNick tries
+    # "Agyl" from the skin pool, then falls back to
+    # the black "DiscordApp" skin with a warning.
+    kit: ""
+    protected-kit: true
+    skin-value: ""
+    skin-signature: ""
+  extra-names: []
+  natural-void-rank-chance: 0.25
+  null-generals:
+    nicks:
+      - _a4nf__d_lk_
+      - ___frzp__2
+      - _djr__34_
+      - ___dwn_23_s
+      - _24__rfed_qq_
+      - __34_FRr3__
+      - __de_we3_
+      - _53_fLr_3_
+      - __r54_W3__A
+      - __R_4DC_S_
+      - __n7x__b_k_
+      - _qz__84_m_
+      - ___x9f_2__k
+      - _v_72__kd_
+      - __m3_p_8x_
+      - _h_55__zq__
+      - __k4_t__q9__
+      - _b_88__xw___
+      - ___j7_d__2__
+      - _w_63__fe__
+      - __p9_c__4__
+      - ___v8_m__7__
+      - __r_5t__y3__
+      - _n_44__ck___
+      - __d_2h__z9__
+      - ___f_6q__k__
+    spawn-weight: 2.0      # Relative rarity; commander default is 1.0.
+    faction: ""            # Optional PvPBot faction; blank uses PvPBot default.
+    kit: ""
+    items: []
+    skin-value: ""
+    skin-signature: ""
+  null-commanders:
+    nicks:
+      - ____w____
+      - ____v____
+      - ____E____
+      - ____P____
+      - ____A____
+      - ____B____
+      - ____C____
+      - ____D____
+    spawn-weight: 1.0
+    faction: ""            # Optional PvPBot faction; blank uses PvPBot default.
+    kit: ""
+    items: []
+    skin-value: ""
+    skin-signature: ""
+  # Add custom Void ranks here. spawn-weight controls share of natural-void-rank-chance.
+  # Custom rank IDs can be used by natural-spawns.custom-types and /nullkit custom:<id>.
+  custom-ranks:
+    example:
+      enabled: false
+      spawn-weight: 0.0
+      faction: ""          # Optional PvPBot faction used by rank spawn presets.
+      nicks: []
+      kit: ""
+      items: []             # Material[:amount], e.g. DIAMOND_AXE:1
+      skin-value: ""
+      skin-signature: ""
+      unarmed: true         # false allows configured swords/shields/weapons.
+
+glow-teams:
+  enabled: false
+  use-protocollib: true
+  default-color: WHITE
+  glow-unmatched: false
+  glow-invisible: false
+  refresh-ticks: 40
+  team-colors:
+    "null": DARK_PURPLE
+    mafia: RED
+    law: BLUE
+    soulkeepers: DARK_GRAY
+    royal: GOLD
+    arachnid: DARK_RED
+    clown: LIGHT_PURPLE
+    legion: DARK_RED
+
+legions:
+  default-style: wedge
+  default-spacing: 2.5
+  default-speed: 0.36
+  melee-range: 2.6
+
+mass-spawn:
+  batch-size: 50
+  batch-delay-ticks: 40
+  max-total: 2000
+
+hardcore:
+  enabled: false
+  radius: 500.0
+  local-death-messages: true
+  local-join-messages: true
+  death-sound: ""
+  sound-volume: 1.0
+  sound-pitch: 1.0
+  lightning-on-death: false
+  ban-bots-on-death: false
+  apply-to-players: false
+
+bot-chat:
+  enabled: false
+  chance: 0.25
+  cooldown-seconds: 30
+  kill-lines:
+    - "gg"
+    - "ez"
+    - "get rekt"
+    - "sit"
+    - "too easy"
+  death-lines:
+    - "lag"
+    - "no fair"
+    - "nice one"
+    - "oof"
+
+bot-combat:
+  enabled: false
+  # NOTE: bot-vs-bot / bot-vs-protected-kit are multiplied by team-fire.damage-multiplier
+  # only when an admin raises it. Keep team-fire.damage-multiplier at 1.0 unless you
+  # want double-scaling.
+  bot-vs-player: 0.6
+  bot-vs-bot: 2.0
+  bot-vs-protected-kit: 0.4
+  protected-kits:
+    armor: []
+    factions: []
+    name-regexes: []
+    item-name-contains: []
+
+team-fire:
+  enabled: false
+  damage-multiplier: 1.0
+
+bot-buffs:
+  enabled: false
+  strength-level: 4
+  give-shield-if-missing: true
+
+elytra-formation:
+  enabled: false
+  default-height: 25.0
+  speed: 0.9
+  climb-speed: 0.9
+  gap-multiplier: 2.0
+  min-gap: 3.0
+
+mount-forms:
+  ghast-riders: 1
+  ghast-harness: WHITE_HARNESS
+  ghast-height: 7.0
+  boat-layout: v              # v or convoy
+  boat-physics:
+    enabled: true
+    max-speed: 0.45
+    turn-speed: 8.0
+    min-gap: 3.4
+    wake: true
+
+leader-follow:
+  enabled: false
+  place-blocks: true
+  airborne-min-height: 2.5
+  bridging-window-ticks: 40
+  air-max-speed: 0.9
+  air-snap-distance: 40.0
+  # Valid values: path | underneath | bridge | mirror
+  bridging-mode: path
+  elytra-mode: underneath
+  airborne-mode: underneath
+  flying-mode: underneath
+
+engage-nearby:
+  enabled: false
+  radius: 16.0
+  interval-ticks: 10
+  only-in-formation: true
+  respect-stop-attack: true
+
+formation-lock:
+  # Scheduled intervals in formation-lock, engage-nearby, glow-teams,
+  # invisible-spawns and settings-saver require a server restart to change.
+  enabled: false
+  style: walk
+  formation-style: default
+  point-direction: owner
+  owner-name: ""
+  face-point-direction: true
+  keep-in-place: true
+  pause-on-threat: true
+  snap-on-form: true
+  snap-distance: 14.0
+  # NOTE: values above 0.24 are silently clamped by Mover.step
+  max-speed: 0.22
+  max-drift: 0.0
+  box-width: 3
+  marching-spacing: 2.2
+  interval-ticks: 4
+  realistic-spacing: true
+
+smart-walking:
+  enabled: false
+  bridge-when-stuck: true
+  stuck-ticks-before-bridge: 6
+  give-up-ticks: 40
+
+uu-march:
+  enabled: false
+  max-walk-distance: 28.0
+  acceleration: 0.35
+  turn-speed: 22.0
+
+dimension-fix:
+  enabled: false
+  debug: false
+
+settings-saver:
+  enabled: false
+  interval-seconds: 5
+
+native:
+  max-bots: 200
+
+native-bots:
+  enabled: false
+
+body-swap:
+  enabled: false
+  timeout-minutes: 30
+
+natural-spawns:
+  enabled: false
+  two-minute-loop:
+    enabled: false
+    world: world
+    x: 0.5
+    y: 100.0
+    z: 0.5
+    type: normal
+    faction: ""
+    kit: ""
+  areas: {}
+  # User-defined spawn presets. Use preset key as an area's type or loop type.
+  custom-types:
+    example-rare-general:
+      enabled: false
+      pvpbot-type: void    # normal | random | void | neutral | frozen
+      faction: ""          # Any faction defined in PvPBot.
+      kit: ""              # Any PvPBot kit name.
+      rarity: 0.05         # 0.05 = 5% chance per spawn attempt.
+      rank: general        # general | commander | custom rank ID; blank = no forced rank.
+      botnick-mode: none   # none | invisible | soul; ignored when rank is set.
+
+effects:
+  enabled: false
+  sprint-animation: true
+  mirror-sneak: true
+
+vexbot:
+  enabled: false
+  loadout:
+    auto-armor: true
+    auto-weapon: true
+    auto-restock: true
+  survival:
+    auto-offhand: true
+    web-escape: true
+    reduce-fall-damage: false
+  durability:
+    enabled: true
+    # Extra armor durability lost per incoming damage event. 8 = much faster than vanilla.
+    armor-multiplier: 8
+    auto-swap-enabled: true
+    swap-at-percent: 0.25
+  gapple-release-lock-ms: 250
+  gapple-max-use-ms: 10000 # Interrupt stale golden-apple use after 10s; held stack is preserved.
+
+# Nether Portal Rod temporary portal blocks. 0 = never disappear.
+nether-portal:
+  disappear-after-seconds: 0
+
+  # Put your own nicks here (used first before built-in list)
+  custom-nicks:
+    - crazypeacock885
+    - yellowlion781
+    - angrypeacock478
+    - tinypanda546
+    - smallswan545
+    - crazypanda227
+    - crazykoala856
+    - greenlion279
+    - lazyrabbit488
+    - greenlion151
+    - heavypeacock465
+    - silverswan382
+    - purplezebra321
+    - purplefish506
+    - brownlion299
+    - angrydog712
+    - ticklishzebra799
+    - organictiger105
+    - yellowdog651
+    - organictiger770
+    - yellowgorilla644
+    - crazygorilla401
+    - greenpeacock300
+    - redsnake752
+    - brownduck352
+    - smallgorilla541
+    - blackgoose793
+    - orangesnake953
+    - brownpanda899
+    - angryladybug563
+    - tinyostrich437
+    - angrycat142
+    - heavyfrog747
+    - whitepeacock271
+    - bluefrog118
+    - bluelion511
+    - brownduck220
+    - orangezebra141
+    - blackrabbit663
+    - bluewolf509
+    - tinytiger494
+    - greenzebra964
+    - bigleopard362
+    - organicmouse757
+    - angryfrog183
+    - happyladybug431
+    - yellowcat963
+    - crazysnake933
+    - greenkoala888
+    - whitezebra551
+    - goldenladybug646
+    - purplemouse766
+    - ticklishwolf829
+    - ticklishduck733
+    - yellowmouse339
+    - goldenkoala227
+    - happyladybug516
+    - orangebear653
+    - purplepanda917
+    - lazytiger538
+    - brownbear252
+    - angryfrog246
+    - lazymouse232
+    - lazylion401
+    - tinymeercat250
+    - ticklishfrog332
+    - lazyswan220
+    - purplemouse577
+
+  general-nicks:
+    - _a4nf__d_lk_
+    - ___frzp__2
+    - _djr__34_
+    - ___dwn_23_s
+    - _24__rfed_qq_
+    - __34_FRr3__
+    - __de_we3_
+    - _53_fLr_3_
+    - __r54_W3__A
+    - __R_4DC_S_
+    - __n7x__b_k_
+    - _qz__84_m_
+    - ___x9f_2__k
+    - _v_72__kd_
+    - __m3_p_8x_
+    - _h_55__zq__
+  commander-nicks:
+    - ____w____
+    - ____v____
+    - ____E____
+    - ____P____
+    - ____A____
+    - ____B____
+    - ____C____
+    - ____D____
+# Assign LuckPerms parent groups to bots (requires LuckPerms plugin)
+luckperms:
+  enabled: false
+  # If true, bots receive group "bot_<faction>" (fallback to default-group)
+  group-by-faction: true
+  default-group: default
+  bot-fallback-group: bot
+  # Optional LuckPerms CLI / default-role setup notes for TAB sorting
+  default-roles:
+    - default
+    - bot
+  staff-roles:
+    - owner
+    - headdev
+    - admin
+    - jrmod
+    - mod
+    - helper
+    - builder
+    - vip
+  faction-groups:
+    default: bot
+    mafia: bot_mafia
+    law: bot_law
+    soulkeepers: bot_soulkeeper
+    royal: bot_royal
+    arachnid: bot_arachnid
+    clown: bot_clown
+    legion: bot_legion
+    null: bot_null
+  # Assign on every detection sweep (true) or only when the bot first joins (false)
+  assign-every-sweep: false
+
+bot-ranks:
+  default-type: invis       # invis | soul | void
+  default-faction: ""       # Optional PvPBot faction override for botrank spawns
+  ranks: {}
