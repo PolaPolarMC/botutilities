@@ -22,11 +22,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Paper/Spigot bridge for the Fabric pvpbot_voicelink mod channels:
- * - C2S: pvpbot:voice       (version byte 1 + UTF string transcript)
- * - S2C: pvpbot:voice_words (version byte 1 + varint count + UTF strings)
- */
 final class VoiceLinkBridge implements PluginMessageListener {
     static final String CHANNEL_VOICE = "pvpbot:voice";
     static final String CHANNEL_WORDS = "pvpbot:voice_words";
@@ -41,24 +36,15 @@ final class VoiceLinkBridge implements PluginMessageListener {
     private volatile boolean muteOnCloak = true;
     private final Set<UUID> mutedSquadPlayers = ConcurrentHashMap.newKeySet();
 
-    boolean isMutedOnCloak() {
-        return muteOnCloak;
-    }
-
-    void setMuteOnCloak(boolean mute) {
-        this.muteOnCloak = mute;
-    }
-
+    boolean isMutedOnCloak() { return muteOnCloak; }
+    void setMuteOnCloak(boolean mute) { this.muteOnCloak = mute; }
     void setSquadMuted(UUID playerId, boolean muted) {
         if (playerId == null) return;
-        if (muted) mutedSquadPlayers.add(playerId);
-        else mutedSquadPlayers.remove(playerId);
+        if (muted) mutedSquadPlayers.add(playerId); else mutedSquadPlayers.remove(playerId);
     }
-
-    boolean isSquadMuted(UUID playerId) {
-        return playerId != null && mutedSquadPlayers.contains(playerId);
-    }
+    boolean isSquadMuted(UUID playerId) { return playerId != null && mutedSquadPlayers.contains(playerId); }
     private volatile boolean feedbackToPlayer = true;
+
     private final Set<String> customWords = ConcurrentHashMap.newKeySet();
     private final Map<UUID, String> lastTranscript = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastTranscriptAt = new ConcurrentHashMap<>();
@@ -71,10 +57,12 @@ final class VoiceLinkBridge implements PluginMessageListener {
                 "@everyone", "@bots", "@team", "@squad", "@army", "@void", "@soul", "@invis",
                 // Formations & facing
                 "formation", "form", "default", "column", "line", "wedge", "box", "flank",
-                "diamond", "phalanx", "arrow", "circle", "echelon", "boat", "ghast", "reset",
+                "diamond", "phalanx", "arrow", "circle", "echelon", "chevron", "boat", "ghast", "reset",
                 "point", "face", "north", "south", "east", "west", "owner", "leader", "forward",
                 // Team hide, ambush & surround
                 "hide", "ambush", "reveal", "unhide", "horn", "cancel", "surround", "encircle",
+                // Rally / march
+                "rally", "march", "regroup", "return", "base", "home", "hold", "halt",
                 // Builds & cannons
                 "build", "stopbuild", "cannon", "cannons", "arrowcannon", "pearlcannon",
                 "fire", "shoot", "volley", "arm", "disarm", "lineup",
@@ -112,9 +100,7 @@ final class VoiceLinkBridge implements PluginMessageListener {
 
     void syncWordsToAll() {
         if (!enabled) return;
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            sendWords(player);
-        }
+        for (Player player : Bukkit.getOnlinePlayers()) sendWords(player);
     }
 
     void sendWords(Player player) {
@@ -125,9 +111,7 @@ final class VoiceLinkBridge implements PluginMessageListener {
              DataOutputStream out = new DataOutputStream(raw)) {
             out.writeByte(1);
             writeVarInt(out, list.size());
-            for (String w : list) {
-                writeUtfString(out, w, MAX_WORD_BYTES);
-            }
+            for (String w : list) writeUtfString(out, w, MAX_WORD_BYTES);
             player.sendPluginMessage(plugin, CHANNEL_WORDS, raw.toByteArray());
         } catch (IOException ex) {
             plugin.getLogger().warning("Failed to send VoiceLink words to " + player.getName() + ": " + ex.getMessage());
@@ -164,6 +148,24 @@ final class VoiceLinkBridge implements PluginMessageListener {
     }
 
     private String resolveCommand(String lower) {
+        // === NEW: RALLY / MARCH ===
+        // Put these first so rally commands take precedence over other patterns.
+        if (any(lower, "stop march", "stop rally", "hold position", "halt march",
+                "cancel march", "cancel rally", "abort march")) {
+            return "rallypoint stop";
+        }
+        if (any(lower, "return to base", "return to home", "return home", "go home",
+                "back to base", "back home")) {
+            return "rallypoint goto base";
+        }
+        if (any(lower, "march to ", "rally to ", "rally at ", "rally on ",
+                "regroup at ", "regroup on ")) {
+            String target = extractAfterAny(lower,
+                    "march to ", "rally to ", "rally at ", "rally on ",
+                    "regroup at ", "regroup on ");
+            if (target != null) return "rallypoint goto " + target;
+        }
+
         // --- 1. TEAM HIDE / AMBUSH ---
         if (any(lower, "cancel hide", "stop hide", "cancel ambush", "abort ambush")) {
             return "teamhide cancel";
@@ -223,13 +225,15 @@ final class VoiceLinkBridge implements PluginMessageListener {
         }
         if (any(lower, "point ", "face ")) {
             String dir = extractAfterAny(lower, "point ", "face ");
-            if (dir != null && List.of("owner", "leader", "forward", "north", "south", "east", "west", "reset").contains(dir)) {
+            if (dir != null && List.of("owner", "leader", "forward", "north", "south",
+                    "east", "west", "reset").contains(dir)) {
                 return "botpoint " + dir + " all";
             }
         }
         if (any(lower, "form ", "formation ", "get into ", "switch to ")) {
             for (String style : List.of("default", "column", "line", "wedge", "box", "flank",
-                    "diamond", "phalanx", "arrow", "circle", "echelon", "boat", "ghast", "reset")) {
+                    "diamond", "phalanx", "arrow", "circle", "echelon", "chevron",
+                    "boat", "ghast", "reset")) {
                 if (lower.contains(style)) return "botform " + style + " all";
             }
         }
@@ -242,44 +246,27 @@ final class VoiceLinkBridge implements PluginMessageListener {
             return "botfly down all";
         }
 
-        // --- 7. GLOW TEAMS ---
-        if (any(lower, "glow on", "turn on glow", "lights on")) {
-            return "botglow on";
-        }
-        if (any(lower, "glow off", "turn off glow", "lights off")) {
-            return "botglow off";
-        }
-        if (any(lower, "toggle glow", "glow toggle")) {
-            return "botglow toggle";
-        }
+        // --- 7. GLOW ---
+        if (any(lower, "glow on", "turn on glow", "lights on")) return "botglow on";
+        if (any(lower, "glow off", "turn off glow", "lights off")) return "botglow off";
+        if (any(lower, "toggle glow", "glow toggle")) return "botglow toggle";
 
         // --- 8. NATURAL SPAWNS ---
-        if (any(lower, "natural spawns on", "spawns on", "enable spawns")) {
-            return "botnatural on";
-        }
-        if (any(lower, "natural spawns off", "spawns off", "disable spawns")) {
-            return "botnatural off";
-        }
-        if (any(lower, "spawn wave", "spawn now")) {
-            return "botnatural spawn";
-        }
+        if (any(lower, "natural spawns on", "spawns on", "enable spawns")) return "botnatural on";
+        if (any(lower, "natural spawns off", "spawns off", "disable spawns")) return "botnatural off";
+        if (any(lower, "spawn wave", "spawn now")) return "botnatural spawn";
 
         // --- 9. BODY SWAP ---
-        if (any(lower, "swap back", "return body", "my body")) {
-            return "bodyswap back";
-        }
+        if (any(lower, "swap back", "return body", "my body")) return "bodyswap back";
 
-        // --- 10. ADMIN QUICK CALLS ---
-        if (any(lower, "reload bots", "reload botnick")) {
-            return "botnick reload";
-        }
+        // --- 10. ADMIN ---
+        if (any(lower, "reload bots", "reload botnick")) return "botnick reload";
+
         return null;
     }
 
     private static boolean any(String text, String... phrases) {
-        for (String p : phrases) {
-            if (text.contains(p)) return true;
-        }
+        for (String p : phrases) if (text.contains(p)) return true;
         return false;
     }
 
@@ -325,22 +312,16 @@ final class VoiceLinkBridge implements PluginMessageListener {
                     + " &7| feedback=&f" + (feedbackToPlayer ? "on" : "off")
                     + " &7| words=&f" + customWords.size()
                     + " &7| api=&f" + (api != null ? "hooked" : "none"));
-            case "on" -> {
-                enabled = true;
-                syncWordsToAll();
-                msg(sender, "&aVoiceLink bridge enabled and synced to online players.");
-            }
-            case "off" -> {
-                enabled = false;
-                msg(sender, "&eVoiceLink bridge disabled.");
-            }
+            case "on" -> { enabled = true; syncWordsToAll(); msg(sender, "&aVoiceLink bridge enabled and synced."); }
+            case "off" -> { enabled = false; msg(sender, "&eVoiceLink bridge disabled."); }
             case "feedback" -> {
                 feedbackToPlayer = !feedbackToPlayer;
                 msg(sender, "&eVoiceLink action feedback: &f" + (feedbackToPlayer ? "on" : "off"));
             }
             case "sync" -> {
                 syncWordsToAll();
-                msg(sender, "&aSynced " + customWords.size() + " voice words to " + Bukkit.getOnlinePlayers().size() + " player(s).");
+                msg(sender, "&aSynced " + customWords.size() + " voice words to "
+                        + Bukkit.getOnlinePlayers().size() + " player(s).");
             }
             case "words" -> {
                 List<String> sorted = new ArrayList<>(new LinkedHashSet<>(customWords));
@@ -352,14 +333,14 @@ final class VoiceLinkBridge implements PluginMessageListener {
                 if (w.isEmpty() || w.length() > MAX_WORD_BYTES) { msg(sender, "&cInvalid word length."); return true; }
                 customWords.add(w);
                 syncWordsToAll();
-                msg(sender, "&aAdded voice word &f" + w + "&a and synced.");
+                msg(sender, "&aAdded voice word &f" + w + "&a.");
             }
             case "removeword", "delword" -> {
                 if (args.length < 2) { msg(sender, "&cUsage: /voicelink removeword <word>"); return true; }
                 String w = args[1].trim().toLowerCase(Locale.ROOT);
                 customWords.remove(w);
                 syncWordsToAll();
-                msg(sender, "&aRemoved voice word &f" + w + "&a and synced.");
+                msg(sender, "&aRemoved voice word &f" + w + "&a.");
             }
             case "last" -> {
                 if (!(sender instanceof Player p)) { msg(sender, "&cOnly players can run /voicelink last."); return true; }
@@ -383,7 +364,8 @@ final class VoiceLinkBridge implements PluginMessageListener {
         if (args.length == 1) {
             String p = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String s : List.of("status", "on", "off", "feedback", "sync", "words", "addword", "removeword", "last", "test")) {
+            for (String s : List.of("status", "on", "off", "feedback", "sync", "words",
+                    "addword", "removeword", "last", "test")) {
                 if (s.startsWith(p)) out.add(s);
             }
             return out;
